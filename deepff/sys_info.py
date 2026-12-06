@@ -85,32 +85,75 @@ def read_gpuinfo(work_dir, gpuinfo_file):
       device is the gpu device name.
   '''
 
-  device_tot = []
-  usage = []
+  import csv
+  import subprocess
+
   device = []
 
-  cmd_a = "grep -n %s %s" % ("'|===============================+'", gpuinfo_file)
-  a = call.call_returns_shell(work_dir, cmd_a)
-  if ( a != [] ):
-    a_int = int(a[0].split(':')[0])
-    cmd_b = "grep %s %s" % ("'+-------------------------------+'", gpuinfo_file)
-    b = call.call_returns_shell(work_dir, cmd_b)
-    device_num = len(b)
-    for i in range(device_num):
-      line_1 = linecache.getline(gpuinfo_file, a_int+i*4+1)
-      line_1_split = data_op.split_str(line_1, ' ')
-      device_tot.append(line_1_split[1])
-      line_2 = linecache.getline(gpuinfo_file, a_int+i*4+2)
-      line_2_split = data_op.split_str(line_2, ' ')
-      mem_used = float(line_2_split[8][0:line_2_split[8].index('M')])
-      mem_tot = float(line_2_split[10][0:line_2_split[10].index('M')])
-      usage.append(mem_used/mem_tot)
+  try:
+      cmd = [
+          'nvidia-smi',
+          '--query-gpu=name,memory.used,memory.total',
+          '--format=csv,noheader,nounits'
+      ]
 
-    linecache.clearcache()
+      result = subprocess.run(
+          cmd, cwd=work_dir, stdout=subprocess.PIPE,
+          stderr=subprocess.PIPE, universal_newlines=True,
+          timeout=10
+      )
 
-  for i in range(len(device_tot)):
-    if ( usage[i] < 0.2 ):
-      device.append(device_tot[i])
+      if result.returncode != 0:
+          return device
+
+      lines = result.stdout.splitlines()
+
+  except (OSError, subprocess.SubprocessError):
+      return device
+
+  for row in csv.reader(lines):
+      if len(row) < 3:
+          continue
+
+      try:
+          name = row[0].strip()
+          mem_used = float(row[1].strip())
+          mem_total = float(row[2].strip())
+
+          if name and mem_total > 0 and 0 <= mem_used / mem_total < 0.2:
+              device.append(name)
+
+      except (ValueError, IndexError):
+          continue
+
+  return device
+
+  #device_tot = []
+  #usage = []
+  #device = []
+
+  #cmd_a = "grep -n %s %s" % ("'|===============================+'", gpuinfo_file)
+  #a = call.call_returns_shell(work_dir, cmd_a)
+  #if ( a != [] ):
+  #  a_int = int(a[0].split(':')[0])
+  #  cmd_b = "grep %s %s" % ("'+-------------------------------+'", gpuinfo_file)
+  #  b = call.call_returns_shell(work_dir, cmd_b)
+  #  device_num = len(b)
+  #  for i in range(device_num):
+  #    line_1 = linecache.getline(gpuinfo_file, a_int+i*4+1)
+  #    line_1_split = data_op.split_str(line_1, ' ')
+  #    device_tot.append(line_1_split[1])
+  #    line_2 = linecache.getline(gpuinfo_file, a_int+i*4+2)
+  #    line_2_split = data_op.split_str(line_2, ' ')
+  #    mem_used = float(line_2_split[8][0:line_2_split[8].index('M')])
+  #    mem_tot = float(line_2_split[10][0:line_2_split[10].index('M')])
+  #    usage.append(mem_used/mem_tot)
+
+  #  linecache.clearcache()
+
+  #for i in range(len(device_tot)):
+  #  if ( usage[i] < 0.2 ):
+  #    device.append(device_tot[i])
 
   return device
 
