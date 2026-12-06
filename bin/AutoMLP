@@ -1,7 +1,7 @@
 #! /bin/bash
 
 export AutoMLP_path=/home/lujunbo/CODE/AutoMLP
-export python_exe=/home/lujunbo/BIN/deepmd-kit/bin/python3.9
+export python_exe=/home/lujunbo/BIN/deepmd-kit-2.2.2/bin/python3.10
 
 work_dir=`pwd`
 inp_file="$1"

@@ -1,10 +1,12 @@
 #! /usr/env/bin python
 
+import re
 import os
 import copy
 import math
 import linecache
 import numpy as np
+from pathlib import Path
 from AutoMLP.tools import call
 from AutoMLP.tools import numeric
 from AutoMLP.tools import data_op
@@ -16,6 +18,125 @@ from AutoMLP.tools import file_tools
 hartree_to_ev = 2.72113838565563E+01
 ang_to_bohr = 1.0/5.29177208590000E-01
 
+def tranform_stress_file(input_file, total_steps, save_interval, timestep_fs):
+
+  '''
+  Convert CP2K *.stress_tensor to DeepMD-kit *.stress.
+
+  Args
+    traj_stress_file_name: str or Path
+      Absolute path to CP2K stress_tensor file.
+  Returns
+    str
+      Absolute path to the generated stress file.
+  '''
+
+  input_path = Path(input_file).resolve()
+
+  if not input_path.is_file():
+    raise FileNotFoundError(f"Input file not found: {input_path}")
+
+  if input_path.suffix != ".stress_tensor":
+    raise ValueError(f"Expected a .stress_tensor file: {input_path}")
+
+  output_path = input_path.with_suffix("")
+  output_path = output_path.with_suffix(".stress")
+
+  gpa_to_bar = 10000.0
+
+  header = (
+      "#   Step   Time [fs]            xx [bar]            xy [bar]"
+      "            xz [bar]            yx [bar]            yy [bar]"
+      "            yz [bar]            zx [bar]            zy [bar]"
+      "            zz [bar]"
+  )
+
+  row_pattern = re.compile(
+      r"STRESS\|\s*([xyz])\s+"
+      r"([-+]?\d+(?:\.\d*)?(?:[Ee][-+]?\d+)?)\s+"
+      r"([-+]?\d+(?:\.\d*)?(?:[Ee][-+]?\d+)?)\s+"
+      r"([-+]?\d+(?:\.\d*)?(?:[Ee][-+]?\d+)?)"
+  )
+
+  # Read stress tensors
+  stress_frames = []
+  reading_tensor = False
+  current_rows = []
+
+  with open(input_path, "r", encoding="utf-8") as f:
+      for line in f:
+
+          if "STRESS| Analytical stress tensor [GPa]" in line:
+              if reading_tensor and current_rows:
+                  raise ValueError(
+                      f"Incomplete stress tensor: "
+                      f"{len(current_rows)} rows."
+                  )
+
+              reading_tensor = True
+              current_rows = []
+              continue
+
+          if not reading_tensor:
+              continue
+
+          match = row_pattern.search(line)
+
+          if not match:
+              continue
+
+          axis = match.group(1)
+          expected_axis = ["x", "y", "z"][len(current_rows)]
+
+          if axis != expected_axis:
+              raise ValueError(
+                  f"Incorrect matrix row order: "
+                  f"expected {expected_axis}, got {axis}."
+              )
+
+          current_rows.append([
+              float(match.group(i)) for i in range(2, 5)
+          ])
+
+          if len(current_rows) == 3:
+              stress_frames.append(current_rows)
+              reading_tensor = False
+              current_rows = []
+
+  if reading_tensor and current_rows:
+      raise ValueError(
+          f"Incomplete stress tensor at EOF: "
+          f"{len(current_rows)} rows."
+      )
+
+  # Write DeepMD-kit stress file
+  with open(output_path, "w", encoding="utf-8", newline="\n") as f:
+      f.write(header + "\n")
+
+      for frame_index, matrix in enumerate(stress_frames):
+
+          step = frame_index * save_interval
+          time_fs = step * timestep_fs
+
+          values = [
+              value * gpa_to_bar
+              for row in matrix
+              for value in row
+          ]
+
+          line = f"{step:8d}{time_fs:12.3f}"
+          line += "".join(f"{value:20.10f}" for value in values)
+
+          if len(line) != 200:
+              raise ValueError(
+                  f"Incorrect output line width at step {step}: "
+                  f"{len(line)}."
+              )
+
+          f.write(line + "\n")
+
+  return str(output_path.resolve())
+ 
 def load_data_from_sepfile(file_dir, save_dir, file_prefix, proj_name, tot_atoms_type_dic, choosed_index, out_file_name='cp2k.out'):
 
   '''
@@ -383,11 +504,17 @@ def load_data_from_dir(traj_coord_file_name, traj_frc_file_name, traj_cell_file_
 
   #Dump virial information
   if ( train_stress and traj_stress_file_name != 'none' ):
+    line_1 = linecache.getline(traj_stress_file_name, 1)
+    if ( 'Step   Time [fs]' in line_1 ):
+      print ('\n', flush=True)
+      log_info.log_error('Do not use the stress tensor printed during MD simulations. Please make sure to print the stress tensor in the FORCE_EVAL section of the CP2K input file. The MD stress includes kinetic energy and constraint contributions (particularly in NpT simulations), whereas the stress tensor in the CP2K output file represents the zero-temperature stress derived from the total energy with respect to cell parameters.')
+      exit()
+    traj_stress_new_file = tranform_stress_file(traj_stress_file_name, frames_num, each, time_step)
     virial_file = open(''.join((save_dir, '/virial.raw')), 'w')
     for i in range(len(choosed_index)):
       frame_str = ''
       #There are 9 elements: xx, xy, xz, yx, yy, yz, zx, zy, zz.
-      line_i = linecache.getline(traj_stress_file_name, int((choosed_index[i]-start_id)/each)+2)
+      line_i = linecache.getline(traj_stress_new_file, int((choosed_index[i]-start_id)/each)+2)
       line_i_split = data_op.split_str(line_i, ' ', '\n')
       #The unit of stress tensor in 'xx-1.stress' file is bar.
       for j in range(9):
@@ -536,7 +663,7 @@ def read_raw_data(data_dir):
       if ( os.path.exists(virial_file) ):
         virial_raw = open(virial_file, "rb").read()
         virial_list = []
-        virial_split = box_raw.split()
+        virial_split = virial_raw.split()
         for i in range(len(virial_split)):
           virial_list.append(float(virial_split[i].decode()))
         virial = np.array(virial_list)

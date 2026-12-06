@@ -326,6 +326,25 @@ for i in "${task_job_mpi_num_arr[@]}"; do echo "$i"; done | $parallel_exe -j %d 
 
   produce = '''
 #! /bin/bash
+
+OLD_MPIRUN=$(command -v mpirun)
+
+if [ -n "$OLD_MPIRUN" ]; then
+    OLD_MPIRUN=$(readlink -f "$OLD_MPIRUN")
+    OLD_MPI_BIN=$(dirname "$OLD_MPIRUN")
+    OLD_MPI_ROOT=$(dirname "$OLD_MPI_BIN")
+
+    export PATH=$(echo "$PATH" | tr ':' '\n' \
+        | awk -v p="$OLD_MPI_BIN" '$0 != p' \
+        | paste -sd ':')
+
+    export LD_LIBRARY_PATH=$(echo "$LD_LIBRARY_PATH" | tr ':' '\n' \
+        | awk -v p="$OLD_MPI_ROOT" 'index($0, p "/") != 1' \
+        | paste -sd ':')
+
+    hash -r
+fi
+
 %s
 x=$1
 direc=$2
@@ -377,6 +396,7 @@ cd %s
   subprocess.run('chmod +x run.sh', cwd=cp2k_sys_task_dir, shell=True)
   subprocess.run('chmod +x produce.sh', cwd=cp2k_sys_task_dir, shell=True)
   try:
+    #subprocess.run("./run.sh", cwd=cp2k_sys_task_dir, shell=True)
     subprocess.run("bash -c './run.sh'", cwd=cp2k_sys_task_dir, shell=True)
   except subprocess.CalledProcessError as err:
     log_info.log_error('Running error: %s command running error in %s' %(err.cmd, cp2k_sys_task_dir))
