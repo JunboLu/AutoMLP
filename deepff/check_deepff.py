@@ -8,13 +8,14 @@ import numpy as np
 from collections import OrderedDict
 from AutoMLP.tools import call
 from AutoMLP.tools import atom
+from AutoMLP.deepff import sys_info
 from AutoMLP.tools import log_info
 from AutoMLP.tools import data_op
 from AutoMLP.tools import traj_info
 from AutoMLP.tools import file_tools
 from AutoMLP.deepff import load_data
 
-def check_deepmd_model(deepmd_dic, dp_verion):
+def check_deepmd_model(deepmd_dic, dp_version):
 
   '''
   check_deepmd_model: check the input file in the deepmd_model subsection
@@ -87,67 +88,67 @@ def check_deepmd_model(deepmd_dic, dp_verion):
         if key not in descr_valid_key:
           log_info.log_error('Input error: %s is invalid key, please check or reset deepff/deepmd_model/model/descriptor' %(key))
           exit()
-      if ( dp_verion == '1.3.3' ):
+      if ( dp_version == '1.3.3' ):
         valid_type = ['local_frame', 'se_a', 'se_r', 'se_ar', 'se_a_3be']
-      elif ( dp_verion == '2.0.0' ):
+      elif ( dp_version == '2.0.0' ):
         valid_type = ['hybrid', 'local_frame', 'se_e2_a', 'se_a', 'se_a_tpe', 'se_a_ebd', \
                       'se_a_ef', 'se_e2_r', 'se_r', 'se_e3', 'se_at', 'se_a_3be', 'se_a']
-      elif ( dp_verion == '2.0.1' ):
+      elif ( dp_version == '2.0.1' ):
         valid_type = ['hybrid', 'local_frame', 'se_e2_a', 'se_a', 'se_a_tpe', 'se_a_ebd', \
                       'se_a_ef', 'se_e2_r', 'se_r', 'se_e3', 'se_at', 'se_a_3be', 'se_a']
-      elif ( dp_verion == '2.0.2' ):
+      elif ( dp_version == '2.0.2' ):
         valid_type = ['hybrid', 'local_frame', 'se_e2_a', 'se_a', 'se_a_tpe', 'se_a_ebd', \
                       'se_a_ef', 'se_e2_r', 'se_r', 'se_e3', 'se_at', 'se_a_3be']
-      elif ( dp_verion == '2.0.3' ):
+      elif ( dp_version == '2.0.3' ):
         valid_type = ['hybrid', 'local_frame', 'se_e2_a', 'se_a', 'se_a_tpe', 'se_a_ebd', \
                       'se_a_ef', 'se_e2_r', 'se_r', 'se_e3', 'se_at', 'se_a_3be']
-      elif ( dp_verion == '2.1.0' ):
+      elif ( dp_version == '2.1.0' ):
         valid_type = ['hybrid', 'local_frame', 'se_e2_a', 'se_a', 'se_a_tpe', 'se_a_ebd', \
                       'se_a_ef', 'se_e2_r', 'se_r', 'se_e3', 'se_at', 'se_a_3be']
-      elif ( dp_verion == '2.1.1' ):
+      elif ( dp_version == '2.1.1' ):
         valid_type = ['hybrid', 'local_frame', 'se_e2_a', 'se_a', 'se_a_tpe', 'se_a_ebd', \
                       'se_a_ef', 'se_e2_r', 'se_r', 'se_e3', 'se_at', 'se_a_3be']
-      elif ( dp_verion == '2.1.2' ):
+      elif ( dp_version == '2.1.2' ):
         valid_type = ['hybrid', 'local_frame', 'se_e2_a', 'se_a', 'se_a_tpe', 'se_a_ebd', \
                       'se_a_ef', 'se_e2_r', 'se_r', 'se_e3', 'se_at', 'se_a_3be']
-      elif ( dp_verion == '2.1.3' ):
+      elif ( dp_version == '2.1.3' ):
         valid_type = ['hybrid', 'local_frame', 'se_e2_a', 'se_a', 'se_a_tpe', 'se_a_ebd', \
                       'se_a_ef', 'se_e2_r', 'se_r', 'se_e3', 'se_at', 'se_a_3be']
-      elif ( dp_verion == '2.1.4' ):
+      elif ( dp_version == '2.1.4' ):
         valid_type = ['hybrid', 'local_frame', 'se_e2_a', 'se_a', 'se_a_tpe', 'se_a_ebd', \
                       'se_a_ef', 'se_e2_r', 'se_r', 'se_e3', 'se_at', 'se_a_3be']
-      elif ( dp_verion == '2.1.5' ):
+      elif ( dp_version == '2.1.5' ):
         valid_type = ['hybrid', 'local_frame', 'se_e2_a', 'se_a', 'se_a_tpe', 'se_a_ebd', \
                       'se_a_ef', 'se_atten', 'se_e2_r', 'se_r', 'se_e3', 'se_at', 'se_a_3be']
-      elif ( dp_verion == '2.2.0' ):
+      elif ( dp_version == '2.2.0' ):
         valid_type = ['hybrid', 'local_frame', 'se_e2_a', 'se_a', 'se_a_tpe', 'se_a_ebd', \
                       'se_a_ef', 'se_a_mask', 'se_atten', 'se_e2_r', 'se_r', 'se_e3', \
                       'se_at', 'se_a_3be']
-      elif ( dp_verion == '2.2.1' ):
+      elif ( dp_version == '2.2.1' ):
         valid_type = ['hybrid', 'local_frame', 'se_e2_a', 'se_a', 'se_a_tpe', 'se_a_ebd', \
                       'se_a_ef', 'se_a_mask', 'se_atten', 'se_e2_r', 'se_r', 'se_e3', \
                       'se_at', 'se_a_3be']
-      elif ( dp_verion == '2.2.2' ):
+      elif ( dp_version == '2.2.2' ):
         valid_type = ['hybrid', 'local_frame', 'se_e2_a', 'se_a', 'se_a_tpe', 'se_a_ebd', \
                       'se_a_ef', 'se_a_mask', 'se_atten', 'se_e2_r', 'se_r', 'se_e3', \
                       'se_at', 'se_a_3be']
-      elif ( dp_verion == '2.2.3' ):
+      elif ( dp_version == '2.2.3' ):
         valid_type = ['hybrid', 'local_frame', 'se_e2_a', 'se_a', 'se_a_tpe', 'se_a_ebd', \
                       'se_a_ef', 'se_a_mask', 'se_atten', 'se_e2_r', 'se_r', 'se_e3', \
                       'se_at', 'se_a_3be']
-      elif ( dp_verion == '2.2.4' ):
+      elif ( dp_version == '2.2.4' ):
         valid_type = ['hybrid', 'local_frame', 'se_e2_a', 'se_a', 'se_a_tpe', 'se_a_ebd', \
                       'se_a_ef', 'se_a_mask', 'se_atten', 'se_e2_r', 'se_r', 'se_e3', \
                       'se_at', 'se_a_3be']
-      elif ( dp_verion == '2.2.5' ):
+      elif ( dp_version == '2.2.5' ):
         valid_type = ['hybrid', 'local_frame', 'se_e2_a', 'se_a', 'se_a_tpe', 'se_a_ebd', \
                       'se_a_ef', 'se_a_mask', 'se_atten', 'se_atten_v2', 'se_e2_r', 'se_r', \
                       'se_e3', 'se_at', 'se_a_3be']
-      elif ( dp_verion == '2.2.6' ):
+      elif ( dp_version == '2.2.6' ):
         valid_type = ['hybrid', 'local_frame', 'se_e2_a', 'se_a', 'se_a_tpe', 'se_a_ebd', \
                       'se_a_tpe_v2', 'se_a_ebd_v2', 'se_a_ef', 'se_a_mask', 'se_atten', \
                       'se_atten_v2', 'se_e2_r', 'se_r', 'se_e3', 'se_at', 'se_a_3be']
-      elif ( dp_verion == '2.2.7' ):
+      elif ( dp_version == '2.2.7' ):
         valid_type = ['hybrid', 'local_frame', 'se_e2_a', 'se_a', 'se_a_tpe', 'se_a_ebd', \
                       'se_a_tpe_v2', 'se_a_ebd_v2', 'se_a_ef', 'se_a_mask', 'se_atten', \
                       'se_atten_v2', 'se_e2_r', 'se_r', 'se_e3', 'se_at', 'se_a_3be']
@@ -1389,7 +1390,7 @@ def check_environ(environ_dic, proc_num_one_node):
   '''
 
   environ_valid_key = ['cp2k_exe', 'cp2k_env_file', 'parallel_exe', 'cuda_dir', 'lmp_md_job_per_node', \
-                       'cp2k_job_per_node', 'lmp_frc_job_per_node', 'dp_version', 'analyze_gpu', 'dp_queue', \
+                       'cp2k_job_per_node', 'lmp_frc_job_per_node', 'analyze_gpu', 'dp_queue', \
                        'lmp_queue', 'cp2k_queue', 'max_dp_job', 'max_lmp_job', 'max_cp2k_job', 'lmp_core_num', \
                        'dp_core_num', 'dp_gpu_num', 'lmp_gpu_num', 'cp2k_core_num', 'submit_system', 'job_mode']
   for key in environ_dic.keys():
@@ -1612,13 +1613,17 @@ def check_environ(environ_dic, proc_num_one_node):
   else:
     environ_dic['cuda_dir'] = 'none'
 
+  dp_version = sys_info.get_dp_version()
   if ( 'dp_version' in environ_dic.keys() ):
     dp_version = environ_dic['dp_version']
     dp_version_sup = ['1.3.3', '2.0.0', '2.0.1', '2.0.2', '2.0.3', '2.1.0', '2.1.1', '2.1.2', \
-                      '2.1.3', '2.1.4', '2.1.5', '2.2.0', '2.2.1', '2.2.2']
+                      '2.1.3', '2.1.4', '2.1.5', '2.2.0', '2.2.1', '2.2.2', '2.2.3', '2.2.4', \
+                      '2.2.5', '2.2.6', '2.2.7']
     if ( dp_version not in dp_version_sup ):
       log_info.log_error('Input error: current deepmd-kit version is not supported, please check or reset deepff/environ/dp_version')
       exit()
+    else:
+      environ_dic['dp_version'] = dp_version
   else:
     environ_dic['dp_version'] = '1.3.3'
 

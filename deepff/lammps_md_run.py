@@ -214,8 +214,8 @@ export LAMMPS_PLUGIN_PATH=$lmp_path/lib/deepmd_lmp
 export CUDA_VISIBLE_DEVICES=%s
 export OMP_NUM_THREADS=%d
 
-mpirun -np %d %s < ./md_in.lammps 1> %s 2> lammps.err
-''' %(lmp_path, mpi_path, device_str, lmp_omp_num_per_job, 1, lmp_exe, log_file_name)
+%s < ./md_in.lammps 1> %s 2> lammps.err
+''' %(lmp_path, mpi_path, device_str, lmp_omp_num_per_job, lmp_exe, log_file_name)
 
   run_file_name_abs = ''.join((lmp_sys_task_dir, '/run.sh'))
   with open(run_file_name_abs, 'w') as f:
@@ -376,7 +376,7 @@ cd $direc
   produce_5 = '''
 export OMP_NUM_THREADS=%d 
 cd $new_direc
-mpirun -np ${x_arr[2]} %s < ./md_in.lammps 1> lammps$a.out 2> lammps.err
+%s < ./md_in.lammps 1> lammps$a.out 2> lammps.err
 cd $direc
 ''' %(lmp_omp_num_per_job, lmp_exe)
 

@@ -113,7 +113,6 @@ def model_devi_iter(work_dir, inp_file, deepmd_dic, lammps_dic, cp2k_dic, active
   cp2k_exe = environ_dic['cp2k_exe']
   cp2k_env_file = environ_dic['cp2k_env_file']
   cuda_dir = environ_dic['cuda_dir']
-  dp_version = environ_dic['dp_version']
   cp2k_job_per_node = environ_dic['cp2k_job_per_node']
   lmp_md_job_per_node = environ_dic['lmp_md_job_per_node']
   lmp_frc_job_per_node = environ_dic['lmp_frc_job_per_node']
@@ -134,6 +133,7 @@ def model_devi_iter(work_dir, inp_file, deepmd_dic, lammps_dic, cp2k_dic, active
   lmp_mpi_num_per_job = int(proc_num_per_node[0]/2)
   lmp_omp_num_per_job = 2
 
+  dp_version = environ_dic['dp_version']
   dp_path = sys_info.get_dp_path(work_dir)
   lmp_exe, lmp_path = sys_info.get_lmp_path(work_dir)
   mpi_path = sys_info.get_mpi_path(work_dir)
@@ -448,7 +448,6 @@ def dp_test_iter(work_dir, inp_file, deepmd_dic, lammps_dic, active_learn_dic, c
   cp2k_exe = environ_dic['cp2k_exe']
   cp2k_env_file = environ_dic['cp2k_env_file']
   cuda_dir = environ_dic['cuda_dir']
-  dp_version = environ_dic['dp_version']
   cp2k_job_per_node = environ_dic['cp2k_job_per_node']
   lmp_md_job_per_node = environ_dic['lmp_md_job_per_node']
   lmp_frc_job_per_node = environ_dic['lmp_frc_job_per_node']
@@ -468,6 +467,7 @@ def dp_test_iter(work_dir, inp_file, deepmd_dic, lammps_dic, active_learn_dic, c
   dp_gpu_num = environ_dic['dp_gpu_num']
   cp2k_core_num = environ_dic['cp2k_core_num']
 
+  dp_version = environ_dic['dp_version']
   dp_path = sys_info.get_dp_path(work_dir)
   lmp_exe, lmp_path = sys_info.get_lmp_path(work_dir)
   mpi_path = sys_info.get_mpi_path(work_dir)

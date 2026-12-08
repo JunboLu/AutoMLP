@@ -1,5 +1,6 @@
 #! /usr/env/bin python
 
+import re
 import os
 import platform
 import subprocess
@@ -348,3 +349,29 @@ def get_dp_path(work_dir):
     dp_path = data_op.comb_list_2_str(dp_exe_split[:-2], '/', True)
 
   return dp_path
+
+def get_dp_version():
+
+  try:
+    result = subprocess.run(
+      ["dp", "--version"],
+      stdout=subprocess.PIPE,
+      stderr=subprocess.STDOUT,
+      text=True,
+      timeout=15
+    )
+
+    match = re.search(
+      r"DeePMD-kit\s+v?(\d+\.\d+\.\d+)",
+      result.stdout,
+      re.IGNORECASE
+    )
+
+    if match:
+      return match.group(1)
+
+  except (FileNotFoundError, subprocess.TimeoutExpired, OSError):
+    pass
+
+  return None
+
